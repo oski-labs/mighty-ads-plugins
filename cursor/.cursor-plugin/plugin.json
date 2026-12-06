@@ -9,7 +9,7 @@
   "publisher": "MightyAI",
   "homepage": "https://www.getmighty.ai/",
   "repository": "https://github.com/oski-labs/mighty-ads-plugins",
-  "license": "LicenseRef-MightyAI-Proprietary",
+  "license": "MIT",
   "logo": "assets/logo.png",
   "keywords": ["advertising", "ads", "google-ads", "meta-ads", "marketing", "mighty"],
   "category": "Productivity",

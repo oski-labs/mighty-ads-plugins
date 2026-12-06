@@ -17,8 +17,8 @@ workspace you want to use.
 
 ## License
 
-Proprietary. See [`claude/LICENSE`](claude/LICENSE) and
-[`cursor/LICENSE`](cursor/LICENSE).
+The Claude plugin is proprietary; see [`claude/LICENSE`](claude/LICENSE). The
+Cursor plugin is MIT; see [`cursor/LICENSE`](cursor/LICENSE).
 
 <!-- mighty-ads:downloads:start -->
 ## Install and download

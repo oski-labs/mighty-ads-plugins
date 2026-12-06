@@ -93,11 +93,9 @@ deletion questions, use [Mighty support](https://www.getmighty.ai/contact).
 
 ## License
 
-`cursor/LICENSE` is MightyAI's proprietary plugin license (all rights
-reserved). It is not MIT, BSD, or Apache-2.0. GitHub does not detect an SPDX
-license for this repository. Cursor Marketplace submission expects a
-permissive license. Relicensing is a decision for MightyAI and is not done in
-this plugin package.
+The Cursor plugin is licensed under the MIT License. See
+[`cursor/LICENSE`](LICENSE). The plugin connects to MightyAI's hosted service,
+which requires a MightyAI account and is governed by MightyAI's terms.
 
 ## Try it locally
 
