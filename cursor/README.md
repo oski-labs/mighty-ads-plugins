@@ -10,6 +10,11 @@ Sign in with your own Mighty account and choose the workspace that contains
 your brands. Installing the plugin does not connect an advertiser account or
 establish conversion measurement. Advertising accounts are connected in Mighty.
 
+MightyAI publishes this plugin. The manifest author is `MightyAI`.
+Product homepage: [https://www.getmighty.ai/](https://www.getmighty.ai/).
+Privacy policy: [https://www.getmighty.ai/privacy](https://www.getmighty.ai/privacy).
+Terms of service: [https://www.getmighty.ai/terms](https://www.getmighty.ai/terms).
+
 ## What the agent can do
 
 Ask for a starting menu, a weekly performance review, wasted-spend analysis,
@@ -44,6 +49,31 @@ contain a client id or client secret.
 Cursor's server-side MCP path, matching Cursor's current hosted-plugin
 packages. The desktop app still uses the same MCP URL.
 
+## Reviewer access
+
+A Cursor reviewer can create their own MightyAI account. No shared password
+is stored in this repository.
+
+1. Open [https://console.mightyai.app/get-started](https://console.mightyai.app/get-started)
+   and create an account. The console then asks you to set up a brand. New
+   accounts start a 14-day trial. Connecting an advertiser account is optional
+   at signup.
+2. Install this plugin, open **Customize**, and connect `plugin-mighty-ads-mighty`.
+3. Complete Clerk sign-in in the browser and select the workspace you just
+   created.
+4. In a new chat, ask: "Which brands are in this workspace? Do not make
+   changes." A successful sign-in lists the brands in that workspace, or says
+   that none are available.
+
+Performance reviews and campaign changes need advertising accounts connected
+in the Mighty console integrations for that brand. Approve any proposed change
+in chat before the agent applies it. New campaigns are created paused.
+
+This repository does not include a seeded reviewer login. The ChatGPT review
+workspace is not a public test account. For a workspace that already has
+connected ad accounts, write to
+[Mighty support](https://www.getmighty.ai/contact).
+
 ## Data handling
 
 Your assistant sends tool arguments, such as brand identifiers, reporting
@@ -55,9 +85,19 @@ by Cursor. Mighty retains tool-call audit information. Disconnecting does not
 delete historical records or pause campaigns. Never paste passwords, API keys,
 or tokens into chat.
 
-See the [privacy policy](https://www.getmighty.ai/privacy) and
-[terms](https://www.getmighty.ai/terms). For account, privacy, or deletion
-questions, use [Mighty support](https://www.getmighty.ai/contact).
+Privacy policy: [https://www.getmighty.ai/privacy](https://www.getmighty.ai/privacy).
+Terms of service: [https://www.getmighty.ai/terms](https://www.getmighty.ai/terms).
+The manifest `homepage` is [https://www.getmighty.ai/](https://www.getmighty.ai/),
+and that page links both `/privacy` and `/terms`. For account, privacy, or
+deletion questions, use [Mighty support](https://www.getmighty.ai/contact).
+
+## License
+
+`cursor/LICENSE` is MightyAI's proprietary plugin license (all rights
+reserved). It is not MIT, BSD, or Apache-2.0. GitHub does not detect an SPDX
+license for this repository. Cursor Marketplace submission expects a
+permissive license. Relicensing is a decision for MightyAI and is not done in
+this plugin package.
 
 ## Try it locally
 
