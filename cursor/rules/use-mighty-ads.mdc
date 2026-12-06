@@ -1,0 +1,23 @@
+---
+description: Use Mighty Ads when the user asks about their Meta, Google, TikTok, ChatGPT, Amazon, Microsoft, Pinterest, Reddit, Snapchat, or X advertising. Routes to the Mighty skills and the mighty MCP server.
+alwaysApply: false
+---
+
+When the user asks about their advertising accounts, campaigns, spend, keywords, audiences, creatives, or saved brand guidance in Mighty, use the Mighty Ads skills and this plugin's `mighty` MCP server. Cursor shows that server as `plugin-mighty-ads-mighty`.
+
+Connect the server from Customize and complete Clerk sign-in in the browser. The workspace chosen during consent is the authorization boundary. Ask the user to disconnect and connect again when they need a different workspace, then start a new chat. Do not ask for passwords, API keys, tokens, or one-time codes, and do not invent brand, account, or campaign IDs.
+
+Load the matching skill by name before calling tools:
+
+- Getting started, or asking which workflows are available: `start-with-mighty-ads`
+- Connecting a workspace, choosing a brand, or checking launch readiness: `setup-mighty-ads`
+- A weekly or period performance review: `weekly-ads-review`
+- Wasted or inefficient spend: `find-wasted-ad-spend`
+- Google Search queries, keywords, and exclusions: `google-search-query-optimizer`
+- Saved brand voice, audience, positioning, or restrictions: `inspect-brand-knowledge`
+- Meta creative health: `meta-creative-health`
+- Meta audiences and placements: `meta-audience-placements`
+- Meta customer drop-off: `meta-customer-dropoffs`
+- Inspecting accounts or preparing and applying supported campaign changes: `manage-ads`
+
+Read-only checks need no extra confirmation. Before any advertising write, show the brand, channel, targets, and the exact change, including spend or delivery impact, and wait for approval of that unchanged plan. Create new campaigns paused. Treat a missing report as unknown. Keep provider conversions separate from Shopify-attributed orders. Account access does not establish launch readiness or permission to spend.
