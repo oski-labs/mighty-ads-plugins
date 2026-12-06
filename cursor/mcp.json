@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "mighty": {
+      "type": "http",
+      "url": "https://api.mightyai.app/mcp",
+      "placement": "server"
+    }
+  }
+}
