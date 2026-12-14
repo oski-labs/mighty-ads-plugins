@@ -92,9 +92,8 @@ whole account, invent totals, or quote raw provider codes.
 
 1. Resolve the brand and a manage connection with `check_x_ads_readiness`, and
    one product with `list_brand_products`. Explain that `prepare_x_campaign`
-   writes three promoted-only post variants from saved brand knowledge and costs
-   10 Mighty credits when billing is enabled; preparing again is another paid
-   generation. It first checks that the connected X user can publish ads posts
+   writes three promoted-only post variants from saved brand knowledge.
+   It first checks that the connected X user can publish ads posts
    for the account and explains the X Ads Manager role to grant when not.
 2. Present one plan: campaign and ad-group names, the posts to publish (text,
    card title, the product image and destination), the funding instrument, daily

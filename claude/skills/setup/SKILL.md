@@ -5,6 +5,8 @@ description: Help a user connect Mighty Ads to the Clerk workspace they choose, 
 
 # Set up Mighty Ads
 
+Read [the visual answer rules](../references/visual-answer-rules.md).
+
 Connect Mighty through your host's MCP connection flow and complete Clerk sign-in.
 In Codex, use the plugin's account settings; in Claude Code, use its MCP sign-in flow.
 In Claude Desktop, enable the plugin's `mighty` connector and complete browser
@@ -118,3 +120,25 @@ Pixel, Events or launch readiness. Direct missing or revoked access to the
 existing TikTok integration. TikTok changes require a connection saved with
 management access (`management_permission_granted` in readiness); read access
 is never elevated by a change request.
+
+For Roku Ads, use `check_roku_ads_readiness` to find the selected brand's
+saved connection; each is one self-service Roku ad account. Reports need the
+Viewer role, and changes need Campaign Manager or Creative Manager on a
+connection saved with management access. Relay readiness `next_steps` for a
+missing role: the advertiser edits Mighty's roles under Organization > Partners
+in Roku Ads Manager. Read access is never elevated by a change request.
+
+For Northbeam, use `check_northbeam_readiness` when the user asks about
+Northbeam or needs to select a data client. Direct users to the brand's
+Integrations page to enter the Northbeam API key and Data Client ID. When
+several clients exist, ask which one to use. Report the most recent processing
+time separately from the existence of a saved connection. Route reporting
+questions to the **Analyze Northbeam attribution** skill.
+
+## Triple Whale
+
+Open the brand's Integrations page in Mighty Console to connect the shop with a
+dedicated API key, shop ID, and reporting currency. The shop needs Data-Out API
+access. For store-wide metrics and journeys, choose **Summary Page: Read** and
+**Pixel Attribution: Read** in Triple Whale. The campaign SQL tool uses the
+shop's API access. Enter the key in Console.

@@ -5,6 +5,8 @@ description: Read and explain a Mighty brand's saved brand knowledge, including 
 
 # Inspect brand knowledge
 
+Read [the visual answer rules](references/visual-answer-rules.md).
+
 Use the selected Mighty connection and the brand selected in this conversation,
 including a selection made by the setup or management skill. Load
 `setup-mighty-ads` by name from the host's available skills or workflow prompts

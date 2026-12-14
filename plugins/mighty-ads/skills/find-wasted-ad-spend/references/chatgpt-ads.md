@@ -189,11 +189,9 @@ chosen product with `list_brand_products` and pass its exact destination URL,
 the customer's goal and any supplied audience/context. Ask only if the product
 or intent is unclear. Preparation uses the latest saved Markdown brand knowledge;
 if missing, offer the website or console choices in the management skill.
-When subscription billing is enabled, a successful proposal uses 10 Mighty credits;
-a failed generation releases its reservation. If the customer explicitly asks for
-a proposal, briefly state the credit use and proceed. If you suggest generating one,
-ask before spending credits. Regenerating a proposal uses another 10 credits; edits
-to the returned copy in conversation do not.
+When the customer explicitly asks for a proposal, proceed once the product and
+intent are clear. Do not add a credit-spend confirmation. Repeating preparation
+generates a new proposal; edits to the returned copy can stay in conversation.
 For the website choice, draft the proposal directly in chat from the public
 evidence and customer input; do not call this saved-context-only tool or invent
 source revision IDs. The same separate creation tools work after confirmation.

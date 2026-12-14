@@ -1,9 +1,21 @@
 ---
 name: manage-ads
-description: Review or manage Meta Ads, Google Ads, Reddit Ads, TikTok Ads, Amazon Ads, Snapchat Ads, X Ads, Microsoft Advertising, Pinterest Ads and ChatGPT Ads through MightyAI. Use when a merchant asks to inspect accounts, campaigns or performance, research Google Search keywords and forecasts, find products, prepare supported paused campaigns and ads, or change supported budgets, bids, targeting, copy or delivery status. Capabilities vary by channel; consult its reference. Writes require management access and explicit approval; new campaigns are created paused.
+description: Review or manage Meta Ads, Google Ads, Reddit Ads, TikTok Ads, Amazon Ads, Snapchat Ads, X Ads, Microsoft Advertising, Pinterest Ads, Roku Ads, AppLovin Ads and ChatGPT Ads through MightyAI. Use only for advertising requests or follow-ups about those ads. Skip unrelated data analysis and chart requests. Use when a merchant asks to inspect ad accounts, campaigns or performance, research Google Search keywords and forecasts, find products, prepare supported paused campaigns and ads, or change supported budgets, bids, targeting, copy or delivery status. Capabilities vary by channel; consult its reference. Writes require management access and explicit approval; new campaigns are created paused.
 ---
 
 # Manage ads
+
+Read [the visual answer rules](../references/visual-answer-rules.md).
+In Auto, call `render_ads_visual` when the customer asks about a new trend or
+relationship in the ad report, even if the previous answer contains all the rows. Pass the
+current question and any inherited metric. A simple lookup can use those rows
+directly.
+
+Mighty tool operations currently consume zero Mighty credits, including proposal
+preparation, regeneration, writes and uploads. Do not quote a Mighty credit charge
+or ask for credit-spend approval. Advertising budgets and provider charges are
+separate. Keep the approval steps below for advertiser changes, publication,
+uploads and activation.
 
 Use the user's selected Mighty connection and resolve its available brands with
 `list_organization_brands`. Match an explicit brand name or the current
@@ -23,26 +35,34 @@ For Reddit Ads, read [its channel reference](references/reddit-ads.md). Use its 
 for inventory and performance, and its editing context, creation (campaigns, ad groups and image ads with new posts), budget and status tools for separately approved changes.
 For X Ads, read [its channel reference](references/x-ads.md); its guarded creation and change tools need a manage connection.
 
-For Amazon Ads, read [its channel reference](references/amazon-ads.md); it covers Sponsored Products reads, reports, paused campaign and ad group creation, daily budgets and pause/enable on management connections.
+For Amazon Ads, read [its channel reference](references/amazon-ads.md); it covers Sponsored Products reads, reports, paused campaign, ad group and product ad creation, keywords, daily budgets and pause/enable on management connections. Amazon Quick Campaign uses `prepare_amazon_campaign`.
 
-For Microsoft Advertising, read [its channel reference](references/microsoft-ads.md); it covers readiness, inventory, report-based performance and search terms, and its editing context, paused Search creation, change and status tools for separately approved changes on management connections.
+For Microsoft Advertising, read [its channel reference](references/microsoft-ads.md); it covers readiness, inventory, report-based performance and search terms, and its editing context, paused Search creation, change and status tools for separately approved changes on management connections. Microsoft Quick Campaign uses `prepare_microsoft_campaign`.
+For AppLovin Ads, read [its channel reference](references/applovin-ads.md). Use its read tools
+for readiness, inventory and UTC performance, and its creation, update and status tools for separately approved changes. AppLovin Quick Campaign uses `prepare_applovin_campaign` and needs an approved video already in the account.
 For Pinterest Ads, read [its channel reference](references/pinterest-ads.md). Use its read tools
-for readiness, inventory and UTC-day performance, and its editing context, creation, update and status tools for separately approved changes; ads are not created here.
+for readiness, inventory and UTC-day performance, and its editing context, creation (campaigns, ad groups and image ads), update and status tools for separately approved changes. Pinterest Quick Campaign uses `prepare_pinterest_campaign`.
+For Roku Ads, read [its channel reference](references/roku-ads.md). Use its read tools
+for readiness, inventory and performance in the ad account's time zone (Roku reports no clicks), and its creation (campaign, video upload, creative and ad), ad-group update, publish, status and ad removal tools for separately approved changes. New Roku campaigns are left off with an unpublished ad group; publishing is its own approval. Never add Roku figures to another channel's totals. Roku Quick Campaign uses `prepare_roku_campaign`.
 For Snapchat Ads, read [its channel reference](references/snapchat-ads.md). Use its read tools
 for inventory and performance, and its editing context, creation (campaigns, ad groups and image ads), update and status tools for separately approved changes. Snapchat Quick Campaign uses `prepare_snapchat_campaign`.
 For Meta Ads, read [its channel reference](references/meta-ads.md). Use its read tools
 for inventory and performance. After approval, use the paused photo or the
-Advantage+ Website Sales workflow for the selected campaign and format.
-For a request to make an Advantage+ campaign for a product, use the Advantage+
-Quick Campaign in that reference. Use the image from the resolved product.
+Advantage+ website creation workflow for the selected objective and format.
+Use the Instant Forms workflow for forms completed in Facebook or Instagram
+when the required tools appear in the connected tool catalog.
+Use the Website Leads workflow when the merchant asks to collect leads on their
+website, even if they name a product. Use Advantage+ Quick Campaign for
+product-focused Website Sales and use the image from the resolved product.
 Use its editing context and edit/status tools for separately approved changes; creative replacement is unavailable.
 Never apply one channel's write tools to another channel's requests.
 For TikTok Ads, read [its channel reference](references/tiktok-ads.md). TikTok
-supports reads, paused campaign, ad group and Spark Ad creation, budget changes
-and enable/disable on management connections; never apply another channel's write tools to a TikTok request.
+supports reads, paused campaign, ad group and Spark Ad creation (videos, posts or
+product-image carousels), budget changes and enable/disable on management
+connections; never apply another channel's write tools to a TikTok request.
+TikTok Quick Campaign uses `prepare_tiktok_campaign`.
 Use the channel the user names; ask if ambiguous rather than silently switching.
-Google supports Search writes and separate paused-only PMax creation and
-management. PMax activation is unavailable. Use the selected channel’s tools.
+Use the selected channel’s tools. Follow task-specific references only when needed.
 Use live provider reads, not remembered data or published draft workspaces.
 Read-only requests require no change confirmation.
 
@@ -63,10 +83,11 @@ Flag unknown availability or shipping checks rather than claiming readiness.
 
 Before drafting ordinary ad copy yourself, read `get_brand_context` for the latest
 saved guidance. Quick Campaign uses `prepare_chatgpt_campaign`, `prepare_meta_campaign`,
-`prepare_x_campaign`, `prepare_reddit_campaign` or `prepare_snapchat_campaign` for the
-selected channel; each reads that
-same current context and returns generated copy; do not make a duplicate context
-read. Use the returned voice, audience and restrictions.
+`prepare_x_campaign`, `prepare_reddit_campaign`, `prepare_snapchat_campaign`,
+`prepare_pinterest_campaign`, `prepare_roku_campaign`, `prepare_tiktok_campaign`,
+`prepare_amazon_campaign` or `prepare_microsoft_campaign` for the selected channel; each reads that same current
+context and returns generated copy; do not make a duplicate context read. Use the
+returned voice, audience and restrictions.
 If a successful read confirms no saved context, offer two numbered choices:
 
 1. Share a website to prepare the campaign from public information.

@@ -5,6 +5,8 @@ description: Show a connection-aware Mighty Ads starting menu when a merchant as
 
 # Start with Mighty Ads
 
+Read [the visual answer rules](references/visual-answer-rules.md).
+
 Read [the response pattern](references/workflow-response-pattern.md). This is a
 short router, not an account audit.
 
@@ -14,8 +16,9 @@ brand with `list_organization_brands`, following that skill's brand and workspac
 boundaries. After resolving one brand, run lightweight `check_google_ads_readiness`,
 `check_meta_ads_readiness`, `check_chatgpt_ads_readiness`,
 `check_reddit_ads_readiness`, `check_tiktok_ads_readiness`,
-`check_snapchat_ads_readiness`, `check_pinterest_ads_readiness` and
-`check_x_ads_readiness` checks. These reads
+`check_snapchat_ads_readiness`, `check_pinterest_ads_readiness`,
+`check_roku_ads_readiness`, `check_x_ads_readiness`, `check_amazon_ads_readiness`
+and `check_applovin_ads_readiness` checks. These reads
 need no confirmation and may run in parallel. A failed check means availability
 is unknown unless its message explicitly says that channel must be connected;
 that is a confirmed unavailable channel. For ChatGPT Ads, working advertiser
@@ -37,6 +40,10 @@ Show two compact numbered sections using only choices relevant to this brand:
 - Google: optimize search queries and keywords, or create and manage supported
   Search campaigns.
 - ChatGPT Ads: create or manage campaigns, ads, bids and delivery settings.
+- Amazon: review Sponsored Products campaigns, ad groups, product ads, targets
+  and reported performance; with a manage connection, prepare a Quick Campaign,
+  create paused campaigns, ad groups and product ads, add keywords, change daily
+  budgets, or pause and activate.
 - Reddit: review campaigns, ad groups, ads and performance by day or by
   community, placement or geography; with a manage connection, create paused
   campaigns and ad groups, change budgets, or pause and activate.
@@ -45,11 +52,24 @@ Show two compact numbered sections using only choices relevant to this brand:
   groups and image ads, change names, budgets, bids and schedules, or pause and
   activate.
 - TikTok: review campaigns, ad groups, ads and performance by day or by
-  country; with a manage connection, create paused campaigns, ad groups and
-  Spark Ads, change budgets, or pause and activate.
+  country; with a manage connection, prepare a Quick Campaign, create paused
+  campaigns, ad groups and Spark Ads (including product-image carousels),
+  change budgets, or pause and activate.
 - Pinterest: review campaigns, ad groups, ads and performance by UTC day;
-  with a manage connection, create paused campaigns and ad groups, change
-  names, budgets, bids and schedules, or pause and activate.
+  with a manage connection, create paused campaigns and ad groups, create
+  paused image ads when readiness reports ad creation granted (otherwise
+  reconnect with Manage access first), change names, budgets, bids and
+  schedules, or pause and activate.
+- AppLovin: when `reporting_access` is verified, review performance by
+  campaign, creative set, country or UTC day and which videos carry the spend;
+  only when `management_access` is also verified, prepare a Quick Campaign,
+  create paused campaigns and creative sets, change budgets and goals, or pause
+  and activate.
+- Roku: review campaigns, ad groups, ads, creatives and TV delivery by day
+  (Roku reports no clicks); with a manage connection and the roles readiness
+  reports, prepare a Quick Campaign from an existing brand video, create a
+  campaign that stays off, upload a video, create creatives and ads, change
+  ad-group settings, publish after separate approval, or pause.
 - X: review campaigns, ad groups, ads, funding and up to seven days of
   performance per read; these reads change nothing. Offer paused campaign
   and ad-group creation, budget, bid, schedule and status changes only when the

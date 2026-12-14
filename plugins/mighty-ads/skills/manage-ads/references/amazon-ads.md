@@ -17,16 +17,16 @@ also needs edit permission on the profile in Amazon. Readiness names the date
 Amazon's yearly consent expires when it is within a month: tell the customer to
 reconnect in Integrations before then.
 
-Amazon tools cover Sponsored Products only: reads, reports, paused campaign and
-ad group creation, daily budget changes and pause/enable. Sponsored Brands,
+Amazon tools cover Sponsored Products only: reads, reports, paused campaign, ad
+group and product ad creation, keywords, keyword bid and status changes, daily budget changes and pause/enable. Sponsored Brands,
 Sponsored Display and DSP are not available; say so rather than guessing. Never
 route Amazon requests through Meta, Google or ChatGPT tools.
 
 ## Inventory
 
 Use `list_amazon_campaigns` / `get_amazon_campaign`, then
-`list_amazon_ad_groups` / `get_amazon_ad_group`, `list_amazon_product_ads` and
-`list_amazon_targets`. Use the campaign or ad-group filter when known. Show
+`list_amazon_ad_groups` / `get_amazon_ad_group`, `list_amazon_product_ads` /
+`get_amazon_product_ad` and `list_amazon_targets`. Use the campaign or ad-group filter when known. Show
 names and customer-facing statuses in short numbered lists, keeping the mapping
 stable across follow-ups. IDs stay internal unless requested. Follow
 `next_cursor` with unchanged connection, filters and page size; a page is one
@@ -82,16 +82,34 @@ conversions for up to 60 days and delivers impressions and clicks within about
 fields Amazon did not return; they are unknown, not zero. Sales are
 Amazon-attributed order value, not store revenue.
 
-## Create campaigns and ad groups
+## Quick Campaign
+
+Amazon shows the product's own listing as the ad, so there is no ad copy or image
+to write. A proposal drafts names and keywords, and the customer supplies the
+product's Amazon identifier.
+
+1. Choose a management connection and one product with `list_brand_products`.
+2. Ask for that product's ASIN on a vendor profile, or its SKU on a seller
+   profile. Never guess, search for or reuse one from another product: the
+   product evidence does not contain it and Mighty cannot match it.
+3. Ask whether to use keywords (manual targeting) or let Amazon choose targets
+   (automatic), then use `prepare_amazon_campaign` to draft the proposal.
+4. Show the drafted names, numbered keywords with match types, and negative
+   keywords. Say keywords are model-generated with no search volume or bid data,
+   and let the customer remove any. Then collect the settings in the next
+   section: daily budget, default bid, bid strategy and dates.
+5. Show one plan and say: "The campaign, ad group and ad start paused.
+   Activation requires separate approval." After approval, create the campaign
+   and ad group, add the keywords, then create the product ad, as below.
+
+## Create campaigns, ad groups, keywords and product ads
 
 Changes need a management connection: `management_permission_granted` true in
 readiness. Otherwise say the connection is read-only and that reconnecting with
 management access in Integrations is a Console step; never ask for credentials.
 
-Use the chosen products from `list_brand_products` only to plan; product ads
-and targets cannot be added yet, so a new campaign cannot deliver until the
-customer adds them in the Amazon Ads console or a later Mighty release. Say so
-before approval. Ask only for missing settings: name (unique in the profile),
+A campaign can deliver only once it has an ad group with a product ad and, for
+manual targeting, keywords. Ask only for missing settings: name (unique in the profile),
 daily budget in the profile currency, automatic or manual targeting, bid
 strategy (fixed bids, dynamic down only, or dynamic up and down; do not choose
 for the customer), and an optional start day and inclusive last day in the
@@ -99,16 +117,27 @@ marketplace's time zone. Explain that a daily budget is Amazon's cap for that da
 spend promise.
 
 Show one compact plan with the brand, profile (account name and marketplace),
-settings and the delivery caveat. Say that the campaign and any ad group start
-paused and activation needs separate approval. One approval covers that exact
-plan; ask again only if settings change.
+settings, keywords and product. Say that the campaign, ad group and product ad
+start paused and activation needs separate approval. One approval covers that
+exact plan; ask again only if settings change.
 
 1. Call `create_amazon_campaign` with the `connection_id` and approved settings.
 2. Read `get_amazon_campaign` and pass its `status_state` as
    `expected_campaign_state` to `create_amazon_ad_group` with the approved name
    (unique in the campaign) and default bid in the profile currency. The
    campaign must still be paused.
-3. Inspect the created items and report confirmed names and paused states. If
+3. Read `get_amazon_ad_group` for its `status_state`. If the plan has keywords or
+   negative keywords, pass it as `expected_ad_group_state` to
+   `add_amazon_keywords`; otherwise go to step 4. Send up to 50 keywords
+   (BROAD, PHRASE or EXACT, optional bid) and up to 50 negative keywords (PHRASE
+   or EXACT). Automatic campaigns take negative keywords only. Added keywords
+   are on but cannot run while the ad group and campaign are paused. Amazon
+   answers per keyword: report added, refused, already present and unconfirmed
+   ones separately, and never resend the whole list after a partial result.
+4. Pass the same `status_state` as `expected_ad_group_state` to `create_amazon_product_ad` with the
+   customer's ASIN or SKU. `PRODUCT_INELIGIBLE` means Amazon will not advertise
+   that product for this profile; ask the customer to check it in Amazon.
+5. Inspect the created items and report confirmed names and paused states. If
    part of the plan failed, report the completed items and stop dependent
    creation.
 
@@ -127,22 +156,36 @@ impact, then ask for approval.
 - `update_amazon_campaign_budget` changes one campaign's daily budget. An
   enabled campaign may spend up to the new amount the same day. Campaigns
   without a daily budget are changed in the Amazon Ads console.
-- `set_amazon_status` enables or pauses exactly one campaign or ad group;
-  archiving is never offered. Enabling a campaign may resume its already-enabled
-  ad groups, ads and targets; paused ones stay paused. Enabling an ad group in a
-  paused campaign does not deliver. Before campaign activation approval, list
+- `set_amazon_status` enables or pauses exactly one campaign, ad group or
+  product ad; archiving is never offered. A product ad also needs its ad group,
+  and its `status_state` comes from `get_amazon_product_ad`. Enabling a campaign may resume its already-enabled
+  ad groups, ads and targets; paused ones stay paused. Enabling an ad group or
+  product ad inside a paused parent does not deliver. Before campaign activation approval, list
   its ad groups and product ads, name what could resume and what stays paused,
   and warn that out-of-stock or ineligible products still will not serve. If
-  the inventory is incomplete, narrow it before approval. Enable ad groups
-  before the campaign; pause the campaign first when stopping a setup. Refresh
+  the inventory is incomplete, narrow it before approval. Enable product ads,
+  then ad groups, before the campaign; pause the campaign first when stopping a setup. Refresh
   detail states between writes and stop dependent activation on a failed or
   uncertain step.
+
+## Change keyword bids or status
+
+Use `update_amazon_keywords` for up to 20 existing keywords in one ad group.
+List the ad group's targets first and show each keyword with its match type,
+current bid (or "ad group default") and state, then the new bid, state or
+both. After one approval, pass each keyword's id with the bid and state you
+showed as `expected_bid` (null for the ad group default) and `expected_state`.
+In an enabled campaign, say that new bids apply immediately and higher bids can
+raise spend. Report changed, unchanged, refused, not sent and unconfirmed
+keywords separately. A `stale` keyword changed since it was listed and was not
+sent: list it again and confirm a new plan; never resend the old values. A pause
+still goes out when only the bid changed since the listing.
 
 ## Boundaries and recovery
 
 Readiness verifies profile access only, not measurement or launch readiness.
-Product ads, targets, negative targets, archiving, deletion and bid strategy
-changes are not available; if asked, say the change is not available yet and
+Product, category and theme target changes, negative keyword changes, campaign-level
+negatives, archiving, deletion and bid strategy changes are not available; if asked, say the change is not available yet and
 offer the Amazon Ads console.
 
 Amazon has no validation call and no idempotency key, so never retry a write

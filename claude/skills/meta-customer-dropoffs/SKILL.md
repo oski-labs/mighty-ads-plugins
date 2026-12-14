@@ -5,6 +5,8 @@ description: Diagnose where Meta-attributed customers drop between ad attention,
 
 # Meta customer drop-offs
 
+Read [the visual answer rules](../references/visual-answer-rules.md).
+
 Read [the analysis principles](../references/ads-analysis-principles.md),
 [response pattern](../references/workflow-response-pattern.md), and
 [Meta reference](../manage-ads/references/meta-ads.md).

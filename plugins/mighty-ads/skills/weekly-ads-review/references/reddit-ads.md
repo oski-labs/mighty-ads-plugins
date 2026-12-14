@@ -108,9 +108,8 @@ provider codes.
 
 1. For Quick Campaign, resolve one product with `list_brand_products` and
    explain that `prepare_reddit_campaign` writes three image-ad variants
-   (headline, body, call to action) from saved brand knowledge and costs 10
-   Mighty credits when billing is enabled; preparing again is another paid
-   generation. It returns the profiles ad posts can be made as; ask which one
+   (headline, body, call to action) from saved brand knowledge.
+   It returns the profiles ad posts can be made as; ask which one
    when there is more than one (`list_reddit_profiles` lists them outside
    Quick Campaign).
 2. Present one plan: the campaign and ad group from the section above, then

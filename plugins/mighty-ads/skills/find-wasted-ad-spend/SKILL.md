@@ -5,13 +5,18 @@ description: Find avoidable advertising spend and safer reallocations across con
 
 # Find wasted ad spend
 
+Read [the visual answer rules](references/visual-answer-rules.md).
+
 Read [the analysis principles](references/ads-analysis-principles.md) and
 [response pattern](references/workflow-response-pattern.md). For each selected
-channel, read only its existing reference: [ChatGPT Ads](references/chatgpt-ads.md),
+channel, read only its existing reference: [Amazon Ads](references/amazon-ads.md),
+[AppLovin Ads](references/applovin-ads.md),
+[ChatGPT Ads](references/chatgpt-ads.md),
 [Google Ads](references/google-ads.md),
 [Meta Ads](references/meta-ads.md),
 [Pinterest Ads](references/pinterest-ads.md),
 [Reddit Ads](references/reddit-ads.md),
+[Roku Ads](references/roku-ads.md),
 [Snapchat Ads](references/snapchat-ads.md) or
 [TikTok Ads](references/tiktok-ads.md).
 
@@ -45,21 +50,31 @@ opportunity tool; Reddit Ads may break spend down by community, interest, keywor
 or placement through its performance tool; Snapchat Ads may compare campaigns,
 ad groups or ads by day through its performance tool; Pinterest Ads may compare
 campaigns, ad groups or ads by UTC day through its performance tool, following
-[its channel reference](references/pinterest-ads.md). Do not blend
-unlike conversion definitions into one ranking.
+[its channel reference](references/pinterest-ads.md); Amazon Ads
+may compare campaigns or ad groups through one report and explain non-delivery
+from product ad and target delivery reasons; AppLovin Ads may compare campaigns,
+creative sets or countries by UTC day and see which videos carry the spend with
+its asset performance tool; Roku Ads may compare campaigns,
+ad groups, ads or creatives by CPM, completion rate and cost per completed view,
+following [its channel reference](references/roku-ads.md), in a
+section of its own whose figures are never added to another channel's. Do not blend unlike conversion
+definitions into one ranking.
 
 For Google PMax, use campaign/channel reports for spend and group/asset reports
 for creative evidence. Never infer placement spend from impressions or sum asset
-metrics into totals. PMax changes remain recommendations; no PMax writer exists.
+metrics into totals. Route any requested PMax change through the manage-ads skill.
 
 Lead with the largest actionable opportunity, then show at most three prioritized
 actions with the amount affected and a short why. Include a compact **Do not cut**
 note when it protects an item that superficially looks weak. Offer numbered next
 steps. Execute only supported, explicitly confirmed Google, ChatGPT, Reddit,
-TikTok, Snapchat or Pinterest Ads changes through their guarded workflows. Reddit
-and TikTok changes are limited to budgets and pause or activation; Snapchat changes
-to names, budgets, bids, schedules and pause or activation; Pinterest changes to
-names, spend caps, budgets, bids, schedules and pause or activation, each
-approved on its own. Meta recommendations
+TikTok, Snapchat, Pinterest, Roku, Amazon or AppLovin Ads changes through their
+guarded workflows. Reddit and TikTok changes are limited to budgets and pause or
+activation; Amazon changes to daily budgets and pause or activation; Snapchat
+changes to names, budgets, bids, schedules and pause or activation; Pinterest
+changes to names, spend caps, budgets, bids, schedules and pause or activation;
+AppLovin changes to daily budgets, goal values, end dates, countries and pause or
+activation, each approved on its own; Roku changes to one ad group's settings,
+pausing a campaign or removing an ad, each from a fresh read. Meta recommendations
 remain prepared actions until Meta write
 tools exist.

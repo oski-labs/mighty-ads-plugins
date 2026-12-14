@@ -34,6 +34,10 @@ are not zero results, and provider conversions are distinct from Shopify-attribu
 orders. Support varies by channel; the plugin does not provide every advertiser
 setting or operation.
 
+Mighty tool operations currently consume zero Mighty credits, including proposal
+preparation and regeneration. Advertising budgets and provider charges remain
+separate; activation can enable real advertising spend.
+
 ## Connections and data handling
 
 This package contains instructions, references, branding and remote MCP

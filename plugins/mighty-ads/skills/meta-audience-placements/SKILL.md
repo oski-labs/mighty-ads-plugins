@@ -5,6 +5,8 @@ description: Analyze Meta delivery by audience and placement when a merchant ask
 
 # Meta audience and placement opportunities
 
+Read [the visual answer rules](references/visual-answer-rules.md).
+
 Read [the analysis principles](references/ads-analysis-principles.md),
 [response pattern](references/workflow-response-pattern.md), and
 [Meta reference](references/meta-ads.md).

@@ -128,14 +128,13 @@ partial page as the whole account, invent totals, or quote raw provider codes.
 1. For Quick Campaign, resolve one product with `list_brand_products` and
    explain that `prepare_snapchat_campaign` writes three Snap Ad variants
    (headline of at most 34 characters and a Shop Now or More button) from saved
-   brand knowledge and costs 10 Mighty credits when billing is enabled;
-   preparing again is another paid generation. Snap Ads have no body text.
+   brand knowledge. Snap Ads have no body text.
 2. Every Snapchat ad runs as a Public Profile, the brand's page on Snapchat.
    Preparation returns the profiles found on the account's existing ads in
    `profile_ids`; ask which one when there is more than one. When it says none
    is known, ask the customer for the Public Profile ID shown in Snapchat
-   Business Manager under Public Profiles and pass it as `profile_id`; nothing
-   is charged until a profile is known. Never invent a profile ID.
+   Business Manager under Public Profiles and pass it as `profile_id` before
+   generation. Never invent a profile ID.
 3. Present one plan: the campaign and ad group from the section above, then
    each ad with its name, headline, button, Public Profile, the product image
    and the destination. Say that the image is shown full screen, scaled and
