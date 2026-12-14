@@ -42,4 +42,5 @@ shareable summary, and clearly distinguish it from an action that cannot yet be
 applied. Do not add a completion menu when no useful follow-up exists.
 
 Offer a shareable summary only when it completes a real job, such as a weekly
-review, budget decision or creative brief. Do not add a report or chart by default.
+review, budget decision or creative brief. Apply the conversation preference and
+[visual answer rules](visual-answer-rules.md) to in-chat presentation.

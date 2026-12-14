@@ -46,7 +46,7 @@ be retrieved; do not substitute a different creative or download an arbitrary UR
 ## Spend, results and drop-off
 
 Use `get_meta_performance` with explicit account-local `start_date` and
-`end_date_exclusive` (1–31 days), level and selected campaign/ad-set/ad filters.
+`end_date_exclusive` (1–366 days), level and selected campaign/ad-set/ad filters.
 Use `granularity=daily` for trends and comparable total windows for a decline.
 Use `get_meta_performance` with `breakdown` (one preset per request) for platform/placement, device,
 age/gender or country. Follow every page needed for the requested scope; label
@@ -84,6 +84,7 @@ Use `metric_group` on `get_meta_performance` to request one diagnostic preset:
 | `delivery`           | Any     | Spend, delivery and attributed events                                                    |
 | `links`              | Any     | Link/outbound rates and costs, unique clicks and cost per person reached                 |
 | `video`              | Any     | Plays, ThruPlay, average watch time, completion milestones and available playback curves |
+| `conversions`        | Any     | Named downstream conversions and their costs, alongside standard actions                |
 | `rankings`           | Ad      | Quality, engagement and conversion rankings                                              |
 | `creative_diversity` | Ad set  | Meta's diversity score, label and creative data                                          |
 | `creative_fatigue`   | Account | Meta's fatigue summary and any returned fatigued-ad list                                 |
@@ -93,9 +94,12 @@ entities and dates. For a requested field, `missing_metrics` identifies omission
 explicit zero stays zero, `UNKNOWN` stays `UNKNOWN`, and a metric not requested is
 not evidence of missing provider data. Diversity scores preserve Meta's raw string;
 empty/nonnumeric scores are unavailable for numeric comparisons, not zero.
-Never turn omitted fatigue diagnostics into
-"no fatigued ads" or a low diversity label into proven fatigue. Meta's numeric
-fatigue summary is not a probability unless its definition establishes that.
+Check all result pages before concluding both fatigue fields are unavailable.
+If so, say: “Meta can flag creative fatigue
+when the same people see an ad repeatedly and performance drops. We didn’t
+receive any fatigue flags from Meta for these dates, but I can still check your
+ad performance for signs of fatigue.” A missing list leaves Meta's flags
+unknown. Treat numeric summaries and diversity labels as signals, not proof.
 
 A `breakdown` request uses `metric_group=delivery`. It also supports
 `region`, `impression_device`, `hourly_account`, `hourly_audience`, `frequency`,
@@ -176,10 +180,17 @@ Recommendations are Meta's suggestions, not guaranteed lift; never apply them.
 Nested `paging.has_more=true` means recommendation content is partial. Feature
 status is read-only; never enable a feature automatically or promise historical data.
 
-Choose the KPI from the campaign objective, optimization goal and reported event:
-sales may use purchase cost/ROAS, leads use cost per lead, traffic uses link metrics,
-and awareness uses delivery/reach. Preserve custom event names and distinguish
-lead sources. Do not judge every objective by purchase ROAS, sum overlapping events,
+Use the outcome the customer names or clearly implies and state the KPI used.
+For downstream outcomes such as booked meetings, use `metric_group=conversions`
+and match the exact event in `conversions` to its cost in `cost_per_conversion`.
+For a registered conversion, resolve its ID with `custom_conversion_names` and
+match that ID in `actions` and `cost_per_action_type` if the separate conversion
+series omits it. Use one series per KPI, even when an event appears in both.
+Ask only if the choice would change the answer and context doesn't resolve it.
+Say when the requested metric is unavailable before offering a fallback.
+Otherwise use the objective and reported event: purchase cost/ROAS
+for Sales, cost per lead for Leads, link metrics for Traffic, and reach for
+Awareness. Keep lead sources distinct. Do not sum overlapping events,
 rank unknown audience buckets as winners, or call low-sample changes definitive.
 For funnel questions, combine event counts with tracking configuration but keep
 attribution windows consistent. Playback curves describe aggregate viewing, not
@@ -188,12 +199,11 @@ individual user journeys; do not relabel a playback curve as a different retenti
 ## Larger reports
 
 `creative_automation_asset_id` and `conversion_destination` are available only
-through `get_meta_performance`. For longer ranges, split the dates into
-nonoverlapping account-local windows of up to 31 days and page through each
-window. Keep the dates, attribution, and action types explicit.
+through `get_meta_performance`. If Meta reports that one of these requests is too
+large, split the dates into nonoverlapping account-local windows and page through
+each window. Keep the dates, attribution, and action types explicit.
 
-For other supported breakdowns and unsegmented reporting over 31 days, or when
-the synchronous request is too large, use
+For other reports, when Meta says the synchronous request is too large, use
 `get_meta_report` with a `report` object specifying dates, level,
 filters, metric group, breakdown, attribution windows, granularity and page size.
 The maximum window is 366 days. This creates a report job only and cannot change ads.
@@ -236,10 +246,9 @@ are unavailable in photo creation. Do not silently expand placements or objectiv
    authorization rather than silently elevating access or requesting a token.
 2. Use `list_brand_products` for one selected product. Explain that
    `prepare_meta_campaign` generates four copy variants using current saved brand
-   knowledge and costs 10 Mighty credits when billing is enabled. Pass the selected
-   `connection_id`; management access and supported account currency are checked
-   before any charge. If eligibility fails, explain the returned setup action and stop. Preparing again
-   is another paid generation. It creates no advertiser objects. Do not call it
+   knowledge. Pass the selected `connection_id`; management access and supported
+   account currency are checked before generation. If eligibility fails, explain
+   the returned setup action and stop. It creates no advertiser objects. Do not call it
    for a performance/read question or regenerate without a customer request.
 3. Use `list_meta_creation_assets` for Pages, images, Instagram identities and
    pixels as needed. Follow continuation before claiming complete choices. Present
@@ -251,7 +260,9 @@ are unavailable in photo creation. Do not silently expand placements or objectiv
    objective, Page/Instagram identity, countries/age, feed placements, budget owner,
    budget period, schedule and any sales conversion event. Explain that traffic
    optimization is link clicks; sales is offsite conversions with an accessible
-   pixel and selected event. Pixel visibility is not tracking-health verification.
+   pixel and selected event. For manual website sales, use `custom_conversion`
+   for a registered Meta conversion by name or ID. A raw pixel event needs a
+   matching registered conversion. Pixel visibility is not tracking-health verification.
    Only lowest-cost uncapped bidding is supported. USD/CAD/AUD/EUR/GBP budget
    values are minor units (100 per currency unit), not Google micros. Show readable
    currency values to the customer. Confirm timezone-aware dates, lifetime end
@@ -265,6 +276,9 @@ are unavailable in photo creation. Do not silently expand placements or objectiv
    `item.write_state` into `create_meta_ad_set`. Set the budget on exactly one level.
    Pass explicit empty special_ad_categories. Inspect each creation result before
    continuing; do not proceed from uncertain or unverified parent settings.
+   If the ad-set check rejects the custom conversion or pixel, explain the
+   returned fix and say if the campaign already exists and is paused. Reuse
+   that campaign after the customer confirms the corrected settings.
 6. Create each approved creative with `create_meta_photo_creative` and show
    `get_meta_ad_preview` links for every selected feed placement. Previews are
    temporary provider links, not Meta review approval; do not execute returned
@@ -285,16 +299,60 @@ before deciding recovery; do not silently create a replacement. No automatic
 cleanup/deletion is authorized. Report confirmed objects and incomplete steps
 separately. A paused ad can enter Meta review; review does not mean it is delivering.
 
-## Create paused Advantage+ Website Sales ads
+## Create paused Advantage+ website ads
 
 Use a selected Meta connection with verified management access. Resolve the
-Page, optional Instagram identity, website Purchase pixel, and account-owned
+Page, optional Instagram identity, website pixel or dataset, and account-owned
 images through `list_meta_creation_assets`. Review the campaign-level budget
-and period, countries, account-local schedule, identity, purchase event, media,
+and period, countries, account-local schedule, identity, conversion event, media,
 copy, links, and enhancement choices. Ask for explicit approval before any
-upload or creation. Each successful write or upload costs one Mighty credit.
+upload or creation.
 
-### Quick Campaign for one product
+For Website Leads, confirm the exact HTTPS page where people submit a lead and
+the website pixel configured to record the standard Lead event after submission.
+Pixel visibility verifies access. Ask for measurement evidence before claiming
+that the event is firing. Use the merchant's approved copy and creative with
+`LEARN_MORE` for the website form. Use Meta Ads Manager for other button choices.
+
+### Instant Form lead ads
+
+Use Instant Form tools only when they appear in the connected tool catalog.
+If a required tool is missing, tell the merchant that step is unavailable
+through their current connection.
+
+If the merchant asks for a new form, preview the exact Facebook Page, form name,
+ordered questions and dropdown choices, HTTPS privacy policy link, and thank-you copy. Use
+`CUSTOM` with ordered `options` for dropdowns. After explicit
+approval, use `create_meta_instant_form` and confirm the returned form is active
+before reusing it. Ask separately for approval to create an ad. If form creation
+is unconfirmed, inspect the Page's forms before retrying.
+
+1. Verify a Meta management connection. Use `list_meta_creation_assets` to find
+   its Facebook Pages and account-owned images. Use `list_meta_instant_forms`
+   on the selected Page. Follow pagination and ask the user to pick if there
+   are several matches. If Page discovery fails, ask for the exact Facebook
+   Page ID and check its forms with `list_meta_instant_forms`. If access or
+   forms are missing, check the Page grant or ask whether to create a form.
+2. Preview the exact Page, form, single image, text, names, country targeting,
+   daily campaign budget and special-category declaration. This workflow
+   supports campaigns with no special ad category. For EU/EEA targeting, include
+   the ad beneficiary and payer. Get explicit approval.
+3. Call `create_meta_instant_form_ad` with the approved inputs and
+   `user_approved=true`. It verifies the campaign, ad set and ad are paused.
+   If confirmation is incomplete, keep the returned IDs and inspect the
+   saved objects before any retry.
+
+For submitted leads, use `list_meta_instant_form_leads` only when the user asks
+for individual submissions. Select a Page verified for the ad account and its form, and request just
+the fields the user named. Include contact details only when explicitly requested.
+Continue with the same Page, form, fields, and limit. If Meta denies access, check
+the connection's `leads_retrieval` grant and Page lead access. Use performance
+reporting for aggregate lead counts.
+
+### Website Sales Quick Campaign for one product
+
+Use the Website Leads workflow above for product requests with a website lead
+goal, such as quote requests or signups.
 
 1. For a request like “Make an Advantage+ campaign for this product,” use
    `list_brand_products` to resolve the exact product from the brand's catalog,
@@ -305,10 +363,9 @@ upload or creation. Each successful write or upload costs one Mighty credit.
    product with an image and destination, offer the manual flow using the
    merchant's supplied creative and landing page. For a creation request,
    check management access and the available Page and Purchase pixel before
-   generating paid copy so you can surface setup blockers.
+   generating copy so you can surface setup blockers.
 2. Use `prepare_meta_campaign` with the selected connection, exact product
-   destination URL, and the user's stated goal. Explain that generation costs
-   10 Mighty credits when billing is enabled. It uses saved brand knowledge
+   destination URL, and the user's stated goal. It uses saved brand knowledge
    and returns four photo ad variants with a product image and destination.
    Show the image and copy in chat, and let the user choose or edit the variants.
    For a proposal-only request, stop after presenting the proposal.
@@ -325,13 +382,15 @@ For image variants, reuse an approved image hash from the selected account or
 call `upload_meta_ad_image` with the approved HTTPS image URL. Verify the result
 and use the same account-owned hash for all variants that use that image.
 
-1. Use `create_meta_campaign` with `OUTCOME_SALES` and a daily or lifetime
-   campaign budget. Read the saved campaign and its `item.write_state`.
-2. Use `create_meta_ad_set` with `mode: advantage_plus_website_sales`.
-   Supply the Purchase pixel and countries. Leave ad-set budget and manual
-   placements empty. Read the campaign and ad set again. Proceed when both
-   are paused and Meta reports Advantage+ Sales with budget, audience, and
-   placement automation enabled.
+1. Use `create_meta_campaign` with `OUTCOME_SALES` for Website Sales or
+   `OUTCOME_LEADS` for Website Leads. Use a daily or lifetime campaign
+   budget and read the saved campaign and its `item.write_state`.
+2. Use `create_meta_ad_set` with `advantage_plus_website_sales` and
+   `PURCHASE` for Sales, or `advantage_plus_website_leads` and `LEAD` for
+   Leads. Supply the selected pixel and countries. Leave ad-set budget and
+   manual placements empty. Read the campaign and ad set again. Proceed when both are
+   paused and Meta reports the expected Advantage+ state with budget, audience,
+   and placement automation enabled.
 3. Use `create_meta_website_creative` for an image, a video with an
    account-owned thumbnail, or a carousel of two to five ordered image cards.
    For video, use a video from an existing ad in the same account or upload
@@ -345,18 +404,18 @@ and use the same account-owned hash for all variants that use that image.
    use `approved_saved_enhancements` only after the user accepts those choices.
    Pass a verified `asset_state` to the ad tool. Recover the saved creative
    before considering a replacement.
-5. Use `create_meta_ad` with the two fresh parent `item.write_state` values
+5. Use `create_meta_ad` with the fresh campaign and ad set `item.write_state` values
    and the creative's `asset_state` as `expected_creative_state`. Read back
    the saved statuses and creative, then report the names and paused status.
    Include IDs when requested or needed for recovery. Keep known IDs when
    confirmation is pending and reconcile uncertain operations before any new
    request.
 
-Use the guarded edits below for approved name changes and changes to the
+For Website Sales, use the guarded edits below for approved name changes and changes to the
 existing campaign budget amount. To pause a specific object, pass
 `pause_state` from `get_meta_edit_context` as `expected_state`. Keep this
-creation workflow paused. Existing campaigns use the separate editing and
-delivery workflow below.
+creation workflow paused. Use Meta Ads Manager to edit or activate Website Leads
+campaigns, ad sets, and ads.
 
 ## Edit existing Meta settings
 

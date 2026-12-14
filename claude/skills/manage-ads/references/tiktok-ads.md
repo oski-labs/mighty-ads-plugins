@@ -12,11 +12,12 @@ does not verify the Pixel, Events or launch readiness.
 TikTok changes need a connection saved with management access; a read-only
 connection cannot be elevated by a request. Supported changes are creating a
 paused Traffic campaign, a paused ad group in it and a paused Spark Ad from an
-existing library video or TikTok post; campaign and ad group budget amounts; and
-enabling or disabling one campaign, ad group or ad. Other objectives, editing
-targeting or bids, uploading videos, image or carousel ads, custom identities,
-creating identities and deletion are unavailable; explain that and perform no
-substitute change.
+existing library video or TikTok post or a carousel of product images, with a
+Quick Campaign proposal for the carousel; campaign and ad group budget amounts;
+and enabling or disabling one campaign, ad group or ad. Other objectives,
+editing targeting or bids, uploading videos, single-image ads, custom
+identities, creating identities and deletion are unavailable; explain that and
+perform no substitute change.
 
 ## Inventory
 
@@ -91,7 +92,9 @@ cause, guaranteed savings or a processing-time promise.
 
 1. Resolve the brand and management connection, then confirm the plan with the
    customer: campaign name, daily, lifetime or unlimited budget in the account
-   currency, and whether TikTok should optimize the budget across ad groups.
+   currency (TikTok requires at least 50 USD or the equivalent for a daily or
+   lifetime campaign budget), and whether TikTok should optimize the budget
+   across ad groups.
    An optimized campaign uses a lifetime or dynamic daily budget (an average
    daily amount that may run up to 125% on a single day).
    Say: "The campaign will be created paused with no ad groups or ads; activation
@@ -156,6 +159,42 @@ account, or promotes one of the account's existing public posts.
    If the result says no ad creation was attempted because the cover upload is
    unresolved, reconcile the image library first. Another call uploads a new
    cover; this tool cannot reuse a cover ID.
+
+## Quick Campaign and carousel ads
+
+A carousel ad shows one or more product images under the brand's TikTok
+account, with a caption, a call-to-action button and a TikTok music track.
+TikTok runs single-image ads only outside the TikTok app, so a product image
+becomes a carousel.
+
+1. Resolve one product with `list_brand_products` and explain that
+   `prepare_tiktok_campaign` writes three captions (up to 100 characters, no
+   emoji or hashtags) with a Shop Now or Learn More button and a music mood
+   from saved brand knowledge.
+2. Preparation returns the TikTok accounts the ad can run under in
+   `identities`; ask which one when there is more than one. When it says none
+   is linked, the customer links the brand's TikTok account to the ad account
+   in TikTok Business Center first.
+3. Present one plan: the campaign and ad group from the sections above, then
+   each ad with its name, caption, button, TikTok account, the product image
+   and the landing page. Say that the image is scaled down to TikTok's carousel
+   limits if needed and added to the ad account's image library, that Mighty
+   picks a TikTok track for the music mood (named in the result), that TikTok's
+   music may be used only on TikTok, and: "All new items will be paused.
+   Activation requires separate approval."
+4. After approval, create the campaign and ad group as above, then call
+   `create_tiktok_carousel_ad` for each approved ad with the ad group's
+   `write_state` as `expected_adgroup_state`, the product image as
+   `image_urls`, the chosen identity and the proposal's `music_keyword`.
+   Customers may add up to 10 images in their chosen order; with two or more,
+   TikTok recommends the track for those images.
+5. When the result lists `applied.image_ids` without an ad, every approved
+   image is in the library: retry with those `image_ids` instead of
+   `image_urls` so the images are not uploaded again. When TikTok was still
+   processing a new image, wait a few minutes before that retry. `applied.partial_image_ids`
+   means only some images were added; retry with all approved `image_urls`. To
+   change the track, pass the `music_id` from an earlier result. After
+   `uncertain`, list the ad group's ads before creating again.
 
 ## Change budgets and statuses
 

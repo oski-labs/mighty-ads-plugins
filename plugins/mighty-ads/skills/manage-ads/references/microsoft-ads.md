@@ -49,7 +49,7 @@ makes that amount a lifetime budget. `shared_budget_id` means the campaign
 spends from a shared budget instead. `campaign_type` tells Search from
 Shopping, Audience (Microsoft Audience Network), Hotel, Performance Max, App
 and ObjectiveBased campaigns; `bidding_scheme` is Microsoft's strategy name,
-for example `EnhancedCpcBiddingScheme` or `MaxClicksBiddingScheme` with an
+for example `EnhancedCpc` or `MaxClicks` with an
 optional `max_cpc` cap. `status` is what the account set (Active or Paused);
 `BudgetPaused`, `BudgetAndManualPaused`, `Suspended`, `Expired` and `Inactive`
 are set by Microsoft, so explain them as Microsoft's reason. Ads and keywords
@@ -124,12 +124,44 @@ after account access changed, direct the customer to Reconnect on the Microsoft
 Advertising integration card. Never present a partial page as the whole
 account, invent totals, or quote raw provider codes.
 
+## Quick Campaign
+
+A proposal drafts one Search campaign for one product: campaign and ad group
+names, keywords with match types, negative keywords, and one responsive search
+ad that links to the product page.
+
+1. Choose a management connection with `check_microsoft_ads_readiness` and one
+   product with `list_brand_products`.
+2. Ask for the campaign goal and, if the customer has one, the shoppers to
+   focus on.
+3. Call `prepare_microsoft_campaign`. Before generating it re-reads the
+   connecting user's Microsoft role and checks the product link. If it refuses
+   because the link redirects to another website, relay the reason: Microsoft
+   disapproves such ads, so the customer chooses another product or fixes the
+   redirect. If `limitations` says the redirects were not checked, or that
+   the link redirects to an address that may be the same website, tell the
+   customer and ask them to open the link and confirm where it lands.
+4. Show the drafted names, numbered keywords with match types, negative
+   keywords, numbered headlines and descriptions, and the link. Say that
+   keywords and copy are model-generated with no search volume or bid data,
+   and let the customer remove or reword any; edited copy must still fit the
+   limits in the next section.
+5. Collect what the proposal does not contain: daily budget, bidding strategy,
+   languages, countries and, for Enhanced CPC, the default bid.
+6. Show one plan and say: "All new items will be paused. Activation requires
+   separate approval." After approval, create the campaign, ad group,
+   keywords and search ad as in the next section, passing the proposal's
+   `account` and using its `final_url` as the ad's landing page. Add the
+   approved negative keywords to the new ad group with
+   `add_microsoft_negative_keywords`; skip that call when the plan has none.
+
+The proposal creates nothing and prepares no ad extensions, pinned positions
+or display paths.
+
 ## Create paused Search campaigns, ad groups, keywords and ads
 
-Microsoft creation uses the manually planned workflow below. Paid,
-product-grounded Quick Campaign proposal preparation is deferred to a separate
-PR; no Microsoft proposal-preparation tool is available. Explain this boundary
-when a customer requests Quick Campaign, then offer the manual planning flow.
+Use this flow after a Quick Campaign proposal or for a campaign the customer
+plans by hand.
 
 1. Resolve the brand and connection with `check_microsoft_ads_readiness`; it
    must show a manage connection with `management_permission_granted`.

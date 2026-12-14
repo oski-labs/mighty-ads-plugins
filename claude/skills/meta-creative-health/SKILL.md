@@ -5,6 +5,8 @@ description: Diagnose Meta creative performance and fatigue when a merchant asks
 
 # Meta creative health
 
+Read [the visual answer rules](../references/visual-answer-rules.md).
+
 Read [the analysis principles](../references/ads-analysis-principles.md),
 [response pattern](../references/workflow-response-pattern.md), and
 [Meta reference](../manage-ads/references/meta-ads.md).

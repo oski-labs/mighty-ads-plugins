@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "mighty-ads",
-  "version": "0.1.34",
-  "description": "Review and optimize Meta Ads, Google Ads, TikTok Ads, ChatGPT Ads and X Ads through focused merchant workflows, and manage supported ad settings in MightyAI.",
+  "version": "0.1.37",
+  "description": "Review advertising performance and manage supported campaigns through your connected MightyAI account.",
   "author": {
     "name": "MightyAI",
     "url": "https://www.getmighty.ai/"
@@ -12,15 +12,15 @@
       "onboardingSkill": "./skills/setup/SKILL.md",
       "interface": {
         "displayName": "Mighty Ads Agent",
-        "shortDescription": "Review and manage your ads",
+        "shortDescription": "Ad reporting and management",
         "developerName": "MightyAI",
-        "category": "Productivity",
+        "category": "Business & Operations",
         "capabilities": ["Read", "Write"],
         "websiteURL": "https://www.getmighty.ai/",
         "supportURL": "https://www.getmighty.ai/contact",
         "privacyPolicyURL": "https://www.getmighty.ai/privacy",
         "termsOfServiceURL": "https://www.getmighty.ai/terms",
-        "longDescription": "Review Meta Ads, Google Ads and ChatGPT Ads through your connected MightyAI account. Mighty Ads Agent helps advertisers check account readiness, understand reported performance and prepare supported campaign changes for review.\n\n- Check which brands and advertising accounts are accessible. View measurement and launch readiness separately.\n- Compare Google Ads and ChatGPT Ads performance across dates. See reported spend, clicks and conversions, with limits on what the data supports.\n- Review Google Search queries, configured keywords, keyword performance and relevant exclusions. Search query coverage is subject to provider privacy limits.\n- Inspect Meta campaigns, ad set targeting and status. Configured targeting does not establish who actually saw the ads.\n- Read saved brand guidance when available.\n- Prepare supported paused campaigns and review supported changes before applying them. Available actions depend on the channel, connection and account permissions.\n\nSign in through MightyAI and select the workspace and brand you want to use.",
+        "longDescription": "Mighty Ads Agent helps advertisers and marketing teams review advertising performance and manage supported campaigns through a connected MightyAI account. Review Meta Ads, Google Ads and ChatGPT Ads, check account readiness, compare reported results and prepare campaign changes for approval.\n\n- Check which brands and advertising accounts are accessible. View measurement and launch readiness separately.\n- Compare Google Ads and ChatGPT Ads performance across dates. See reported spend, clicks and conversions, with limits on what the data supports.\n- Review Google Search queries, configured keywords, keyword performance and relevant exclusions. Search query coverage is subject to provider privacy limits.\n- Inspect Meta campaigns, ad set targeting and status. Configured targeting does not establish who actually saw the ads.\n- Read saved brand guidance when available.\n- Prepare supported paused campaigns and review supported changes before applying them. Available actions depend on the channel, connection and account permissions.\n\nSign in through MightyAI and select the workspace and brand you want to use.",
         "logo": "./assets/logo.png",
         "composerIcon": "./assets/logo.png",
         "defaultPrompt": [
@@ -86,7 +86,7 @@
         "commerce_description": "This plugin does not sell products, subscriptions or digital services and does not process payments. Advertising spend occurs in the merchant's own connected ad accounts and is never transacted through the plugin."
       },
       "publication": {
-        "countries": ["US"],
+        "countries": [],
         "release_notes": "Initial release: review and optimize Meta, Google and ChatGPT Ads; create paused campaigns and manage supported ad settings."
       }
     }

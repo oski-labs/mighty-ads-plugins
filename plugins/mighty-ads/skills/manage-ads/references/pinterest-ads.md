@@ -23,8 +23,10 @@ Reads change nothing. Pinterest's developer rules forbid taking actions without
 the customer specifically considering each one, so never run or suggest
 automatic optimisation loops on Pinterest; every change needs its own
 approval. Never route Pinterest requests through Meta, Google, Reddit,
-Snapchat or ChatGPT tools. Ads, Pins, catalogs, shopping campaigns, audiences,
-targeting beyond countries, archiving and deletion are not available here.
+Snapchat or ChatGPT tools. Organic Pins and boards, catalogs, shopping
+campaigns, audiences, targeting beyond countries, archiving and deletion are not
+available here; paused image ads are, as described under Quick campaign and new
+ads.
 
 ## Inventory
 
@@ -129,8 +131,46 @@ totals, or quote raw provider codes.
 4. Call `create_pinterest_campaign`. Pass the returned `item` (or a fresh
    `get_pinterest_campaign` item) unchanged as `campaign` to
    `create_pinterest_ad_group`; the campaign must still be paused. New ad groups
-   have no ads, so they cannot serve; ads are created in Pinterest Ads Manager
-   for now. Relay the result's warnings.
+   have no ads, so they cannot serve until the next section adds them. Relay the
+   result's warnings.
+
+## Quick campaign and new ads
+
+1. Creating ads needs a manage connection with `ad_creation_granted` in
+   readiness. When it is false, the connection was authorized before Mighty
+   created Pinterest ads: ask the customer to Reconnect with management access
+   on the Pinterest Ads integration card, which asks Pinterest for Pin and board
+   permissions. Mighty uses them only to make ad-only Pins; it never creates or
+   changes boards or the brand's own Pins.
+2. For Quick Campaign, resolve one product with `list_brand_products` and
+   explain that `prepare_pinterest_campaign` writes three Pin variants (a title
+   of at most 100 characters and a short description) from saved brand
+   knowledge. Relay any image warning, such as a shape other than Pinterest's
+   2:3 portrait.
+3. Present one plan: the campaign and ad group from the section above, then
+   each ad with its name, title, description, the product image and the
+   destination. Say that each ad promotes an ad-only Pin made from the product
+   image, which never appears on the brand's profile or boards, and: "All new
+   items will be paused. Activation requires separate approval."
+4. After approval, create the campaign and ad group as above, then call
+   `create_pinterest_ad` for each approved ad with the ad group `item` from the
+   creation result or `get_pinterest_ad_group`, unchanged. Pinterest reviews
+   each ad before it can run; relay its review status.
+5. If Pinterest refuses the Pin because the connecting user cannot publish Pins
+   for the business profile, say so and ask the customer to get Admin or
+   Publisher access from the business owner. If it refuses because this Mighty
+   environment's Pinterest app has Trial access, no Pin or ad was made and none
+   can be: readiness checks the connection's permissions, not the app's
+   Pinterest access, so it cannot predict this. Stop without trying the
+   remaining ads, say that the new campaign and ad group stay paused without
+   ads and cannot spend, and that they can be archived in Pinterest Ads
+   Manager. Keep every returned `pin_id` and
+   `recovery_receipt`: when the Pin was made but the ad was not, retry with the
+   receipt, the `pin_id` and the same image, destination, title, description
+   and alt text after the cause is fixed; bare IDs are refused and receipts
+   expire after 24 hours. If an ad submission is uncertain, list the ad group's
+   ads and look for the name before any retry; a retry with the receipt is
+   refused when an ad in the ad group already promotes that Pin.
 
 ## Change settings and status
 
