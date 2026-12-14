@@ -23,6 +23,7 @@ START = "<!-- mighty-ads:downloads:start -->"
 END = "<!-- mighty-ads:downloads:end -->"
 STATE = ".public-plugin-files.json"
 SKILLS = (
+    "analyze-northbeam-attribution",
     "find-wasted-ad-spend",
     "google-search-query-optimizer",
     "inspect-brand-knowledge",
@@ -36,12 +37,21 @@ SKILLS = (
 )
 REFERENCES = (
     "amazon-ads",
+    "applovin-ads",
     "chatgpt-ads",
     "google-ads",
+    "google-ads-account-changes",
+    "google-ads-diagnostics",
+    "google-ads-drafts",
+    "google-ads-experiments",
+    "google-ads-keyword-planner",
+    "google-ads-pmax",
+    "google-ads-search-changes",
     "meta-ads",
     "microsoft-ads",
     "pinterest-ads",
     "reddit-ads",
+    "roku-ads",
     "snapchat-ads",
     "tiktok-ads",
     "x-ads",
@@ -53,6 +63,7 @@ COMMON = {
     *(f"skills/{skill}/SKILL.md" for skill in SKILLS),
     *(f"skills/manage-ads/references/{name}.md" for name in REFERENCES),
     "skills/references/ads-analysis-principles.md",
+    "skills/references/visual-answer-rules.md",
     "skills/references/workflow-response-pattern.md",
 }
 CLAUDE = COMMON | {".claude-plugin/plugin.json", ".mcp.json"}
@@ -61,7 +72,12 @@ OPENAI = COMMON | {"plugin.json", "mcp.json"}
 OPENAI |= {
     f"skills/{skill}/references/{name}.md"
     for skill in SKILLS
-    for name in (*REFERENCES, "ads-analysis-principles", "workflow-response-pattern")
+    for name in (
+        *REFERENCES,
+        "ads-analysis-principles",
+        "visual-answer-rules",
+        "workflow-response-pattern",
+    )
 }
 CODEX = {
     ".agents/plugins/marketplace.json",
@@ -108,7 +124,8 @@ def verified_release(
     commit = manifest["commit"]
     if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise ValueError("Invalid release source commit")
-    if manifest.get("schema_version") != 1 or set(manifest) != {
+    schema_version = manifest.get("schema_version")
+    if schema_version not in (1, 2) or set(manifest) != {
         "schema_version",
         "version",
         "commit",
@@ -118,12 +135,19 @@ def verified_release(
     }:
         raise ValueError("Invalid public release manifest")
     packages = manifest["packages"]
-    if set(packages) not in (
-        {"claude", "codex", "openai"},
-        {"claude", "codex", "openai", "gemini", "antigravity"},
-    ):
-        raise ValueError("Unsupported release package set")
-    prefix = f"{ORIGIN}/mighty-ads/{manifest['version']}"
+    if schema_version == 1:
+        if set(packages) not in (
+            {"claude", "codex", "openai"},
+            {"claude", "codex", "openai", "gemini", "antigravity"},
+        ):
+            raise ValueError("Unsupported release package set")
+        prefix = f"{ORIGIN}/mighty-ads/{manifest['version']}"
+        client_order = ("claude", "codex", "gemini", "antigravity", "openai")
+    else:
+        if set(packages) != {"claude", "codex", "chatgpt-web"}:
+            raise ValueError("Unsupported release package set")
+        prefix = f"{ORIGIN}/mighty-ads/builds/{commit}"
+        client_order = ("claude", "codex", "chatgpt-web")
     for field, filename in [
         ("release_url", "release.json"),
         ("checksums_url", "SHA256SUMS.txt"),
@@ -135,7 +159,7 @@ def verified_release(
         raise ValueError("Public release manifest differs from requested release")
     files = {"release.json": manifest_bytes}
     checksums = []
-    for client in ("claude", "codex", "gemini", "antigravity", "openai"):
+    for client in client_order:
         if client not in packages:
             continue
         package = packages[client]
@@ -214,9 +238,12 @@ def unpack(data: bytes, client: str, version: str) -> dict[str, bytes]:
             "assets/logo.png",
         },
     }[client]
+    required_skills = tuple(
+        s for s in SKILLS if s != "analyze-northbeam-attribution"
+    )
     required |= {
         f"{'plugins/mighty-ads/' if client == 'codex' else ''}skills/{skill}/SKILL.md"
-        for skill in SKILLS
+        for skill in required_skills
     }
     if not required <= files.keys():
         raise ValueError("Package is missing required files")
@@ -256,20 +283,25 @@ def unpack(data: bytes, client: str, version: str) -> dict[str, bytes]:
         raise ValueError("Package must use production MCP without embedded credentials")
     if client == "codex":
         catalog = json.loads(files[".agents/plugins/marketplace.json"])
+        plugins = catalog.get("plugins")
+        valid_plugin = (
+            isinstance(plugins, list)
+            and len(plugins) == 1
+            and isinstance(plugins[0], dict)
+            and plugins[0].get("name") == "mighty-ads"
+            and plugins[0].get("source")
+            == {"source": "local", "path": "./plugins/mighty-ads"}
+            and plugins[0].get("policy")
+            == {
+                "installation": "AVAILABLE",
+                "authentication": "ON_INSTALL",
+            }
+            and plugins[0].get("category")
+            in {"Productivity", "Business & Operations"}
+        )
         if (
             catalog.get("name") != "mighty-repo"
-            or catalog.get("plugins")
-            != [
-                {
-                    "name": "mighty-ads",
-                    "source": {"source": "local", "path": "./plugins/mighty-ads"},
-                    "policy": {
-                        "installation": "AVAILABLE",
-                        "authentication": "ON_INSTALL",
-                    },
-                    "category": "Productivity",
-                }
-            ]
+            or not valid_plugin
             or json.loads(files["client-support.json"]).get("release") != version
         ):
             raise ValueError("Codex marketplace or support version mismatch")
@@ -278,6 +310,21 @@ def unpack(data: bytes, client: str, version: str) -> dict[str, bytes]:
 
 def downloads_section(manifest: dict[str, Any]) -> str:
     packages = manifest["packages"]
+    if "openai" in packages:
+        chatgpt_section = f"""### ChatGPT / OpenAI plugin submission
+
+[Download the single-plugin upload ZIP]({packages["openai"]["url"]}).
+This archive has `plugin.json` at its root and is the OpenAI portal upload format.
+The Codex ZIP retains a historical `chatgpt` filename but is a different format.
+Publishing these files does not publish or update a ChatGPT listing; portal
+submission and approval are separate."""
+    else:
+        chatgpt_section = f"""### ChatGPT Web
+
+[Download the ChatGPT Web ZIP]({packages["chatgpt-web"]["url"]}) and upload it
+in ChatGPT Web, then connect the published Mighty Ads Agent. Publishing these
+files does not publish or update a ChatGPT listing; portal submission and
+approval are separate."""
     return f"""{START}
 ## Install and download
 
@@ -304,13 +351,7 @@ codex plugin add mighty-ads@mighty-repo
 Connect Mighty Ads through Codex plugin settings and select your Mighty workspace.
 The marketplace files are also available at this repository's root.
 
-### ChatGPT / OpenAI plugin submission
-
-[Download the single-plugin upload ZIP]({packages["openai"]["url"]}).
-This archive has `plugin.json` at its root and is the OpenAI portal upload format.
-The Codex ZIP retains a historical `chatgpt` filename but is a different format.
-Publishing these files does not publish or update a ChatGPT listing; portal
-submission and approval are separate.
+{chatgpt_section}
 
 Release **{manifest["version"]}**, source commit `{manifest["commit"]}`.
 [Release manifest]({manifest["release_url"]}) · [Checksums]({manifest["checksums_url"]}).
@@ -344,16 +385,21 @@ def export_release(
     """Validate everything before writing; manage only declared public paths."""
     read = cache(read)
     payloads = verified_release(manifest, read=read)
+    unpack_clients = (
+        ("claude", "codex", "openai")
+        if "openai" in manifest["packages"]
+        else ("claude", "codex")
+    )
     clients = {
         client: unpack(
             payloads[manifest["packages"][client]["filename"]],
             client,
             manifest["version"],
         )
-        for client in ("claude", "codex", "openai")
+        for client in unpack_clients
     }
     # OpenAI is the exact canonical plugin subtree, not a separately edited copy.
-    if clients["openai"] != {
+    if "openai" in clients and clients["openai"] != {
         name.removeprefix("plugins/mighty-ads/"): data
         for name, data in clients["codex"].items()
         if name.startswith("plugins/mighty-ads/")
